@@ -1,0 +1,46 @@
+<section id="dictionary-test">
+    <h2>Dictionary Connection Test (gat Table)</h2>
+    <div id="status">Loading words...</div>
+    <ul id="words-list"></ul>
+</section>
+
+<!-- Supabase Module Script -->
+<script type="module">
+    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+    const SUPABASE_URL = "https://xgqmiervjiilufszooom.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_aP0rSAB9NNOMjZHGLt-ixg_dbo5LqIM";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    async function loadGatWords() {
+        const statusDiv = document.getElementById("status");
+        const wordsList = document.getElementById("words-list");
+
+        const { data, error } = await supabase
+            .from("gat")
+            .select("id, nuer, eng, speech_id, def_id")
+            .limit(10);
+
+        if (error) {
+            statusDiv.innerHTML = `<p style="color: red;"><strong>Connection / RLS Error:</strong> ${error.message}</p>`;
+            return;
+        }
+
+        if (data.length === 0) {
+            statusDiv.innerText = "Connected to Supabase! However, the 'gat' table is currently empty or blocked by RLS policies.";
+            return;
+        }
+
+        statusDiv.innerText = `Successfully fetched ${data.length} entries from 'gat':`;
+        wordsList.innerHTML = "";
+
+        data.forEach(item => {
+            const li = document.createElement("li");
+            li.innerHTML = `<strong>${item.nuer}</strong>: ${item.eng} <small>(Type: ${item.speech_id ?? 'N/A'}, Def: ${item.def_id ?? 'N/A'})</small>`;
+            wordsList.appendChild(li);
+        });
+    }
+
+    loadGatWords();
+</script>
