@@ -1,0 +1,62 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Register</title><link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script></head><body><div class="wrap">
+<h1 id="title"></h1>
+
+<div id="step1" class="card"><h2>1. Register</h2>
+<label>Full name</label><input id="name">
+<label>Phone or email</label><input id="contact">
+<label>Your level</label><select id="level"><option>Beginner</option><option>Intermediate</option></select>
+<button onclick="reg()">Register</button><div id="m1"></div></div>
+
+<div id="step2" class="card hide"><h2>2. Pay</h2>
+<p id="price"></p><p id="pay"></p>
+<p>Your code:</p><div class="code" id="mycode"></div>
+<label>Transaction number</label><input id="ref">
+<button onclick="pay()">I have paid</button><div id="m2"></div></div>
+
+<div class="card"><h2>Already registered?</h2>
+<label>Your code</label><input id="chk" style="text-transform:uppercase">
+<button class="sec" onclick="check()">Check my access</button><div id="m3"></div></div>
+
+<div id="lessons" class="card hide"><h2>Your lessons</h2><div id="ll"></div>
+<p><a id="tg" target="_blank">Join the Telegram group</a></p></div>
+</div>
+<script>
+const C=window.CFG, sb=supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY);
+document.getElementById("title").textContent=C.COURSE_NAME;
+document.getElementById("price").textContent=C.PRICE_TEXT;
+document.getElementById("pay").textContent=C.PAY_INSTRUCTIONS;
+document.getElementById("tg").href=C.TELEGRAM_LINK;
+const $=id=>document.getElementById(id);
+const say=(id,t,ok)=>$(id).innerHTML=`<div class="msg ${ok?'ok':'err'}"></div>`,$(id).firstChild.textContent=t;
+function newCode(){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";let s="";const r=crypto.getRandomValues(new Uint8Array(8));for(const x of r)s+=a[x%a.length];return s}
+async function reg(){
+  const name=$("name").value.trim(),contact=$("contact").value.trim();
+  if(name.length<2||contact.length<5)return say("m1","Please enter your name and phone or email.");
+  const code=newCode();
+  const {error}=await sb.from("registrations").insert({code,name,contact,level:$("level").value});
+  if(error)return say("m1","Error. Please try again.");
+  localStorage.setItem("code",code);
+  $("mycode").textContent=code;$("step2").classList.remove("hide");
+  say("m1","Registered! Save your code.",true);
+}
+async function pay(){
+  const code=$("mycode").textContent,ref=$("ref").value.trim();
+  if(ref.length<4)return say("m2","Enter the transaction number.");
+  const {error}=await sb.rpc("submit_payment",{p_code:code,p_ref:ref});
+  say("m2",error?"Error. Try again.":"Thank you! We will approve you soon. Use 'Check my access' below.",!error);
+}
+async function check(){
+  const code=$("chk").value.trim().toUpperCase();
+  const {data,error}=await sb.rpc("get_status",{p_code:code});
+  if(error||!data||!data.length)return say("m3","Code not found.");
+  const s=data[0].status;
+  if(s==="approved"){say("m3","Welcome, "+data[0].name+"! Access approved.",true);
+    $("ll").innerHTML="";C.LESSONS.forEach(l=>{const a=document.createElement("p");const k=document.createElement("a");k.href=l.url;k.target="_blank";k.textContent="▶ "+l.title;a.appendChild(k);$("ll").appendChild(a)});
+    $("lessons").classList.remove("hide");}
+  else say("m3",s==="pending"?"Waiting for payment approval.":"Status: "+s);
+}
+const saved=localStorage.getItem("code");if(saved)$("chk").value=saved;
+</script></body></html>

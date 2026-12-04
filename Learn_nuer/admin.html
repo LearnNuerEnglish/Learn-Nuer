@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin</title><link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script></head><body><div class="wrap">
+<h1>Admin</h1>
+<div id="login" class="card"><label>Email</label><input id="em" type="email"><label>Password</label><input id="pw" type="password">
+<button onclick="login()">Log in</button><div id="m"></div></div>
+<div id="panel" class="card hide"><h2>Registrations</h2><p id="count"></p>
+<div style="overflow-x:auto"><table><thead><tr><th>Name</th><th>Contact</th><th>Pay ref</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+<button class="sec" onclick="load()">Refresh</button><button class="sec" onclick="csv()">Download CSV</button></div></div>
+<script>
+const sb=supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY),$=id=>document.getElementById(id);let rowsData=[];
+async function login(){const {error}=await sb.auth.signInWithPassword({email:$("em").value,password:$("pw").value});
+  if(error){$("m").innerHTML='<div class="msg err">Wrong email or password.</div>';return}
+  $("login").classList.add("hide");$("panel").classList.remove("hide");load()}
+async function load(){
+  const {data,error}=await sb.from("registrations").select("*").order("created_at",{ascending:false});
+  if(error){alert("No access. Is this the admin email?");return}
+  rowsData=data;$("count").textContent=data.length+" total, "+data.filter(r=>r.status==="approved").length+" approved";
+  const tb=$("rows");tb.innerHTML="";
+  data.forEach(r=>{const tr=document.createElement("tr");
+    [r.name,r.contact,r.payment_ref||"-",r.status].forEach(v=>{const td=document.createElement("td");td.textContent=v;tr.appendChild(td)});
+    const td=document.createElement("td");const b=document.createElement("button");b.style.margin=0;b.style.padding="6px";
+    b.textContent=r.status==="approved"?"Revoke":"Approve";b.onclick=()=>setStatus(r.id,r.status==="approved"?"pending":"approved");td.appendChild(b);tr.appendChild(td);tb.appendChild(tr)})}
+async function setStatus(id,status){await sb.from("registrations").update({status}).eq("id",id);load()}
+function csv(){const q=v=>'"'+String(v??"").replace(/"/g,'""')+'"';
+  const t=["name,contact,level,payment_ref,status,created_at",...rowsData.map(r=>[r.name,r.contact,r.level,r.payment_ref,r.status,r.created_at].map(q).join(","))].join("\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/csv"}));a.download="registrations.csv";a.click()}
+</script></body></html>
