@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Create your Learn Nuer account.">
+  <meta name="theme-color" content="#102a43">
+  <title>Create account — Learn Nuer</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .auth-wrap{max-width:520px;margin:55px auto;padding:0 18px}
+    .auth-card{background:#fff;border:1px solid #e5e9ef;border-radius:22px;padding:clamp(24px,5vw,40px);box-shadow:0 16px 45px rgba(16,42,67,.09)}
+    .auth-card h2{margin:0;color:#102a43;font-size:2rem}
+    .auth-card .intro{color:#607080;margin:8px 0 25px}
+    .field{margin:17px 0}
+    .field label{display:block;font-weight:600;margin-bottom:7px;color:#172b3a}
+    .field input{width:100%;padding:13px 14px;border:1px solid #d7dee7;border-radius:11px;font:inherit;box-sizing:border-box}
+    .field input:focus{outline:3px solid rgba(58,166,160,.18);border-color:#3aa6a0}
+    .auth-submit{width:100%;border:0;border-radius:11px;padding:14px;background:#102a43;color:white;font:inherit;font-weight:700;cursor:pointer}
+    .auth-submit:disabled{opacity:.65;cursor:wait}
+    .auth-message{display:none;margin-top:18px;padding:13px 15px;border-radius:10px;overflow-wrap:anywhere}
+    .auth-message.success{display:block;background:#eaf7f0;color:#17643b}
+    .auth-message.error{display:block;background:#fff0f0;color:#a12626}
+    .auth-foot{text-align:center;margin:20px 0 0;color:#607080}
+    .auth-foot a{color:#176b70;font-weight:700}
+    .password-hint{font-size:.84rem;color:#607080;margin-top:5px}
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark">Ɲ</div>
+      <div>
+        <h1>Learn Nuer — Thok Nath</h1>
+        <p>Digital preservation and educational hub for the Nuer language</p>
+      </div>
+    </div>
+    <nav>
+      <a href="index.html">🏠 Home</a>
+      <a href="lessons.html">🎓 Lessons</a>
+      <a href="dictionary.html">📖 Dictionary</a>
+      <a href="registration.html" class="active">👤 Register</a>
+    </nav>
+  </div>
+</header>
+
+<main class="auth-wrap">
+  <section class="auth-card">
+    <h2>Create your account</h2>
+    <p class="intro">Join Learn Nuer and explore Thok Nath learning resources.</p>
+    <form id="registration-form">
+      <div class="field">
+        <label for="full-name">Full name</label>
+        <input id="full-name" name="full_name" type="text" autocomplete="name" maxlength="100" required>
+      </div>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+        <div class="password-hint">Use at least 8 characters.</div>
+      </div>
+      <div class="field">
+        <label for="confirm-password">Confirm password</label>
+        <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required>
+      </div>
+      <button class="auth-submit" id="submit-button" type="submit">Create account</button>
+      <div id="form-message" class="auth-message" role="status" aria-live="polite"></div>
+    </form>
+    <p class="auth-foot"><a href="index.html">← Back to Learn Nuer</a></p>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-inner">
+    <div>
+      <strong>Learn Nuer — Thok Nath</strong>
+      <p>Digital preservation and education for the Nuer language.</p>
+    </div>
+    <p>© 2026 Learn Nuer — Thok Nath</p>
+  </div>
+</footer>
+<script type="module" src="js/registration.js"></script>
+</body>
+</html>
